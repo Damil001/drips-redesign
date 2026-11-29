@@ -1,0 +1,153 @@
+---
+type Article = {
+  key: string;
+  theme: 'blue' | 'navy' | 'tint';
+  big: string;
+  small: string;
+  bubble: string;
+  bubbleSide: 'in' | 'out';
+  bubbleLeft: number;
+  chip: string;
+  chipLeft: number;
+  chipTop: number;
+  ringTops: [number, number, number];
+  category: string;
+  title: string;
+  href: string;
+};
+
+const articles: Article[] = [
+  {
+    key: 'medicaid', theme: 'blue', big: 'Response.', small: 'not eligibility',
+    bubble: 'Reply 1 to report your hours', bubbleSide: 'in', bubbleLeft: 100,
+    chip: 'Hours reported', chipLeft: 270, chipTop: 177, ringTops: [-62, -32, -2],
+    category: 'Engagement & outreach',
+    title: 'The real risk of Medicaid work requirements isn’t eligibility. It’s response.',
+    href: '#',
+  },
+  {
+    key: 'star', theme: 'navy', big: '2027', small: 'Star Ratings',
+    bubble: 'Reply BOOK for your screening', bubbleSide: 'in', bubbleLeft: 77,
+    chip: 'Screening booked', chipLeft: 252, chipTop: 175, ringTops: [-128.21, -76.14, -24.07],
+    category: 'Quality & clinical outcomes',
+    title: 'The 2027 Star Ratings raised the bar on the measures where members have to act',
+    href: '#',
+  },
+  {
+    key: 'tcpa', theme: 'tint', big: 'Revoke all?', small: 'TCPA consent rules',
+    bubble: 'STOP', bubbleSide: 'out', bubbleLeft: 223,
+    chip: 'Opted out of all', chipLeft: 269, chipTop: 177, ringTops: [-62, -32, -2],
+    category: 'Compliance & consent',
+    title: 'FCC proposes to rewrite the TCPA “revoke all” rule: what it could mean for compliance-driven outreach',
+    href: '#',
+  },
+];
+---
+<section class="resources" id="resources">
+  <div class="container">
+    <div class="split-header" data-reveal>
+      <div class="resources__title-wrap">
+        <span class="eyebrow"><img src="/assets/drop-eyebrow.svg" alt="" />Resources</span>
+        <h2 class="resources__title display">The power of <span class="accent">conversation.</span></h2>
+      </div>
+      <a href="#" class="text-link resources__all">View all resources <span class="arrow">→</span></a>
+    </div>
+
+    <ul class="resources__grid">
+      {articles.map((a, i) => (
+        <li data-reveal style={`transition-delay:${i * 100}ms`}>
+          <a href={a.href} class={`article card-link article--${a.theme}`}>
+            <div class="cover" aria-hidden="true">
+              <div class="cover__art">
+                <img class="ring ring--3" style={`top:calc(${a.ringTops[0]} * var(--u))`} src={`/assets/res-${a.key}-ring3.svg`} alt="" />
+                <img class="ring ring--2" style={`top:calc(${a.ringTops[1]} * var(--u))`} src={`/assets/res-${a.key}-ring2.svg`} alt="" />
+                <img class="ring ring--1" style={`top:calc(${a.ringTops[2]} * var(--u))`} src={`/assets/res-${a.key}-ring1.svg`} alt="" />
+                <img class="cover__photo" src={`/assets/res-${a.key}-photo.png`} alt="" />
+                <span class={`cover__bubble cover__bubble--${a.bubbleSide}`} style={`left:calc(${a.bubbleLeft} * var(--u))`}>{a.bubble}</span>
+                <span class="cover__chip" style={`left:calc(${a.chipLeft} * var(--u)); top:calc(${a.chipTop} * var(--u))`}>
+                  <img src={`/assets/res-${a.key}-dot.svg`} alt="" />{a.chip}
+                </span>
+                <p class="cover__big display">{a.big}</p>
+                <p class="cover__small">{a.small}</p>
+              </div>
+            </div>
+            <div class="article__body">
+              <span class="article__cat">{a.category}</span>
+              <h3 class="article__title">{a.title}</h3>
+              <span class="text-link">Read article <span class="arrow">→</span></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .resources { padding: var(--section-y) 0; background: var(--soft); }
+  .resources__title-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .resources__title { font-size: clamp(36px, 3.9vw, 56px); line-height: 1.04; letter-spacing: -0.025em; }
+  .resources__all { font-size: 16px; padding-bottom: 8px; }
+
+  .resources__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 52px; }
+  .resources__grid > li { display: flex; }
+  .article {
+    display: flex; flex-direction: column;
+    width: 100%;
+    background: #fff;
+    border-radius: 24px;
+    overflow: hidden;
+    transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+  }
+  .article:hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(10, 26, 59, 0.1); }
+
+  .cover { container-type: inline-size; position: relative; aspect-ratio: 410 / 240; overflow: hidden; }
+  .article--blue .cover { background: var(--blue); }
+  .article--navy .cover { background: var(--navy); }
+  .article--tint .cover { background: var(--blue-tint); }
+  .cover__art { --u: calc(100cqw / 410); position: absolute; inset: 0; }
+  .cover__art > * { position: absolute; }
+  .ring { height: auto; transition: transform 500ms var(--ease-out); }
+  .ring--3 { left: calc(158 * var(--u)); width: calc(314 * var(--u)); }
+  .ring--2 { left: calc(188 * var(--u)); width: calc(254 * var(--u)); }
+  .ring--1 { left: calc(218 * var(--u)); width: calc(194 * var(--u)); }
+  .article:hover .ring--3 { transform: scale(1.05); }
+  .article:hover .ring--2 { transform: scale(1.03); }
+  .cover__photo { left: calc(248 * var(--u)); top: calc(28 * var(--u)); width: calc(134 * var(--u)); height: auto; }
+  .cover__bubble, .cover__chip {
+    font-size: calc(12 * var(--u));
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(5, 15, 41, 0.18);
+  }
+  .cover__bubble { top: calc(109 * var(--u)); padding: calc(9 * var(--u)) calc(14 * var(--u)); }
+  .cover__bubble--in { background: #fff; color: var(--navy); border-radius: calc(14 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)); }
+  .cover__bubble--out { background: var(--blue); color: #fff; border-radius: calc(14 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u)); }
+  .cover__chip {
+    display: inline-flex; align-items: center; gap: calc(6 * var(--u));
+    padding: calc(7 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u));
+    background: #fff; color: var(--navy);
+    border-radius: 999px;
+  }
+  .cover__chip img { width: calc(7 * var(--u)); height: calc(7 * var(--u)); }
+  .cover__big { left: calc(28 * var(--u)); top: calc(28 * var(--u)); font-size: calc(44 * var(--u)); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  .cover__small { left: calc(28 * var(--u)); top: calc(80 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+  .article--blue .cover__big, .article--navy .cover__big { color: #fff; }
+  .article--blue .cover__small { color: rgba(255,255,255,0.95); }
+  .article--navy .cover__small { color: rgba(255,255,255,0.7); }
+  .article--tint .cover__big { color: var(--navy); }
+  .article--tint .cover__small { color: var(--ink-70); }
+
+  .article__body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 28px 28px; flex: 1; }
+  .article__cat { padding: 6px 12px; border-radius: 999px; background: var(--blue-tint); color: var(--blue-deep); font-size: 12px; font-weight: 600; }
+  .article__title { font-size: 20px; font-weight: 700; line-height: 1.38; flex: 1; }
+
+  @media (max-width: 1100px) {
+    .resources__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .resources__grid { grid-template-columns: 1fr; margin-top: 36px; }
+    .article__title { font-size: 18px; }
+  }
+</style>

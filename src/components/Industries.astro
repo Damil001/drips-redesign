@@ -1,0 +1,201 @@
+---
+import Button from './Button.astro';
+import { industries } from '../data/industries';
+---
+<section class="industries" id="industries">
+  <div class="container">
+    <div class="split-header" data-reveal>
+      <h2 class="industries__title display">Tailored outreach<br />for <span class="accent">your industry.</span></h2>
+      <p class="industries__intro">One conversation platform, tuned to the rules, rhythms and people of each regulated industry.</p>
+    </div>
+
+    <div class="industries__tabs" role="tablist" aria-label="Industries" data-reveal>
+      {industries.map((ind, i) => (
+        <button
+          role="tab"
+          class="tab"
+          id={`tab-${ind.id}`}
+          aria-controls={`panel-${ind.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <img src="/assets/drop-white.svg" alt="" width="10.235" height="14" />
+          {ind.tab}
+        </button>
+      ))}
+    </div>
+
+    <div class="industries__panels" data-reveal>
+      {industries.map((ind, i) => (
+        <div
+          class="panel"
+          role="tabpanel"
+          id={`panel-${ind.id}`}
+          aria-labelledby={`tab-${ind.id}`}
+          hidden={i !== 0}
+        >
+          <div class="panel__content">
+            <h3 class="panel__title display">{ind.title[0]}<br />{ind.title[1]}</h3>
+            <p class="panel__body">{ind.body}</p>
+            <ul class="panel__benefits">
+              {ind.benefits.map((b) => (
+                <li><img src="/assets/benefit-icon-blue.svg" alt="" width="26.235" height="30" />{b}</li>
+              ))}
+            </ul>
+            <Button label="Learn more" href={ind.href} arrow />
+          </div>
+          <div class="panel__visual" aria-hidden="true">
+            <img class="pv__rings" src="/assets/industry-rings-d.svg" alt="" />
+            <img class="pv__photo" src={ind.photo} alt="" />
+            <div class="pv__bubble">
+              <p>{ind.bubble.text}</p>
+              <span>{ind.bubble.meta}</span>
+            </div>
+            <div class="pv__badge"><img src="/assets/drop-blue.svg" alt="" />{ind.badge}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.industries [role="tab"]'));
+  const select = (tab: HTMLButtonElement) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls')!)!;
+      panel.hidden = !on;
+    });
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      const next = tabs[(i + dir + tabs.length) % tabs.length];
+      next.focus();
+      select(next);
+    });
+  });
+</script>
+
+<style>
+  .industries { padding: var(--section-y) 0; background: #fff; }
+  .industries__title { font-size: clamp(40px, 4.2vw, 60px); line-height: 1; letter-spacing: -0.025em; }
+  .industries__intro { font-size: 18px; line-height: 1.5; color: var(--ink-70); max-width: 411px; }
+
+  .industries__tabs {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 112px;
+    padding: 6px;
+    background: var(--soft);
+    border-radius: 999px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .industries__tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-75);
+    white-space: nowrap;
+    transition: background-color 200ms ease-out, color 200ms ease-out;
+  }
+  .tab img { width: 10.235px; height: 14px; display: none; }
+  .tab:hover { color: var(--navy); }
+  .tab[aria-selected='true'] { background: var(--blue); color: #fff; }
+  .tab[aria-selected='true'] img { display: block; }
+
+  .industries__panels { margin-top: 32px; }
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 528px);
+    gap: 24px;
+    min-height: 560px;
+    padding: 68px 112px 68px 64px;
+    background: var(--soft);
+    border-radius: 32px;
+    overflow: hidden;
+  }
+  .panel[hidden] { display: none; }
+  .panel:not([hidden]) { animation: panel-in 450ms var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } }
+
+  .panel__content { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+  .panel__title { font-size: 44px; line-height: 1.04; letter-spacing: -0.02em; }
+  .panel__body { font-size: 18px; line-height: 1.55; color: var(--ink-70); max-width: 480px; }
+  .panel__benefits { display: flex; flex-direction: column; gap: 14px; }
+  .panel__benefits li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
+  .panel__benefits img { width: 26.235px; height: 30px; flex: none; }
+
+  /* Visual: Figma box spans x 640–1168, y 1–513 of the 1280×560 panel */
+  .panel__visual {
+    --u: calc(100cqw / 528);
+    container-type: inline-size;
+    position: relative;
+    align-self: start;
+    width: 100%;
+    aspect-ratio: 528 / 512;
+    margin: -67px 0 -200px;
+  }
+  .panel__visual > * { position: absolute; }
+  .pv__rings { left: calc(161.4 * var(--u)); top: 0; width: calc(367.2 * var(--u)); height: auto; }
+  .pv__photo {
+    left: calc(180 * var(--u)); top: calc(59 * var(--u));
+    width: calc(330 * var(--u)); height: calc(451.384 * var(--u));
+    object-fit: contain;
+  }
+  .pv__bubble {
+    left: 0; top: calc(329 * var(--u));
+    width: 270px;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 14px 18px;
+    background: #fff;
+    border-radius: 20px 20px 20px 4px;
+    box-shadow: 0 16px 40px rgba(10, 26, 59, 0.1);
+  }
+  .pv__bubble p { font-size: 15px; font-weight: 500; line-height: 1.45; }
+  .pv__bubble span { font-size: 12px; color: var(--ink-60); }
+  .pv__badge {
+    left: calc(370 * var(--u)); top: calc(89 * var(--u));
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px 10px 14px;
+    background: #fff; border-radius: 999px;
+    box-shadow: 0 16px 40px rgba(10, 26, 59, 0.1);
+    font-size: 14px; font-weight: 600; white-space: nowrap;
+  }
+  .pv__badge img { width: 10.235px; height: 14px; }
+  .panel:not([hidden]) .pv__bubble { animation: float-in 600ms var(--ease-out) 200ms both; }
+  .panel:not([hidden]) .pv__badge { animation: float-in 600ms var(--ease-out) 350ms both; }
+  @keyframes float-in { from { opacity: 0; transform: translateY(12px); } }
+
+  @media (max-width: 1100px) {
+    .industries__tabs { margin-top: 64px; }
+    .panel { grid-template-columns: 1fr; padding: 48px 40px; }
+    .panel__visual { max-width: 528px; margin: 0 auto; }
+    .panel { min-height: 0; }
+    .pv__badge { left: auto; right: 0; }
+  }
+  @media (max-width: 760px) {
+    .industries__tabs { margin-top: 40px; border-radius: 28px; }
+    .panel { padding: 32px 22px; border-radius: 24px; }
+    .panel__title { font-size: 34px; }
+    .panel__body { font-size: 16px; }
+    .pv__bubble { width: 220px; padding: 12px 14px; top: auto; bottom: 8%; }
+    .pv__bubble p { font-size: 13px; }
+    .pv__badge { font-size: 12px; top: 0; }
+  }
+</style>

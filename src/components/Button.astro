@@ -1,0 +1,49 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  arrow?: boolean;
+  type?: 'button' | 'submit';
+  full?: boolean;
+  class?: string;
+}
+const { label, href, variant = 'primary', arrow = false, type = 'button', full = false, class: cls = '' } = Astro.props;
+const classes = ['btn', `btn--${variant}`, full && 'btn--full', cls].filter(Boolean).join(' ');
+---
+{href ? (
+  <a href={href} class={classes}>
+    <span>{label}</span>
+    {arrow && <span class="btn__arrow" aria-hidden="true">→</span>}
+  </a>
+) : (
+  <button type={type} class={classes}>
+    <span>{label}</span>
+    {arrow && <span class="btn__arrow" aria-hidden="true">→</span>}
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: normal;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+  }
+  .btn--primary { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
+  .btn--primary:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+  .btn--secondary { border: 1px solid rgba(11, 27, 58, 0.25); color: var(--navy); }
+  .btn--secondary:hover { border-color: var(--navy); }
+  .btn--full { width: 100%; }
+  .btn__arrow { display: inline-flex; width: 22px; transition: transform 150ms ease-out; }
+  .btn:hover .btn__arrow { transform: translateX(4px); }
+</style>

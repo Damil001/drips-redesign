@@ -1,0 +1,61 @@
+---
+const stats = [
+  { count: 6, suffix: 'B+', label: 'Touchpoints and counting' },
+  { count: 30, suffix: ' days', label: 'From kickoff to live campaigns' },
+  { count: 90, suffix: ' days', label: 'To measurable ROI' },
+];
+---
+<section class="results" data-reveal-group>
+  <img class="results__rings" data-rings src="/assets/results-rings-d.svg" alt="" aria-hidden="true" />
+  <div class="container results__inner">
+    <div class="split-header" data-reveal>
+      <div class="results__title-wrap">
+        <span class="eyebrow eyebrow--dark"><img src="/assets/drop-results.svg" alt="" />Results</span>
+        <h2 class="results__title display">Up and running in 30 days.<br /><span>ROI in 90.</span></h2>
+      </div>
+      <p class="results__intro">Your Drips team works continuously to help you get results where it counts. We don't chase metrics, we deliver outcomes.</p>
+    </div>
+    <ul class="results__stats" data-reveal>
+      {stats.map((s) => (
+        <li class="results__tile">
+          <p class="results__value display"><span data-count={s.count}>{s.count}</span>{s.suffix}</p>
+          <p class="results__label">{s.label}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .results { position: relative; overflow: hidden; background: var(--navy); color: #fff; padding: var(--section-y) 0 115px; }
+  .results__rings { position: absolute; width: 540px; height: auto; left: calc(66.67% + 30px); top: -308.63px; transform-origin: 50% 100%; pointer-events: none; }
+  @media (min-width: 1440px) { .results__rings { left: calc(50% + 270px); } }
+  .results__inner { position: relative; }
+  .results__title-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .results__title { font-size: clamp(38px, 3.9vw, 56px); line-height: 1.04; letter-spacing: -0.025em; }
+  .results__title span { color: var(--blue-light); }
+  .results__intro { font-size: 18px; line-height: 1.55; color: rgba(255,255,255,0.7); max-width: 411px; }
+  .results__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 66px; }
+  .results__tile {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 32px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    transition: background-color 200ms ease-out, transform 200ms ease-out;
+  }
+  .results__tile:hover { background: rgba(255,255,255,0.09); transform: translateY(-3px); }
+  .results__value { font-size: 64px; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.2; }
+  .results__label { font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.7); }
+
+  @media (max-width: 960px) {
+    .results__stats { grid-template-columns: 1fr; gap: 16px; margin-top: 48px; }
+    .results__value { font-size: 52px; }
+  }
+  @media (max-width: 760px) {
+    .results { padding-bottom: var(--section-y); }
+    .results__rings { left: auto; right: -200px; opacity: 0.5; }
+    .results__tile { padding: 24px; }
+    .results__value { font-size: 44px; }
+  }
+</style>

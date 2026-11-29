@@ -1,0 +1,81 @@
+---
+const columns = [
+  { title: 'Platform', links: ['Platform Overview', 'Use Cases', 'Integrations', 'Features'] },
+  { title: 'Industries', links: ['Healthcare Payer', 'Healthcare Provider', 'Financial Services & Banking', 'Insurance', 'Education'] },
+  { title: 'Services', links: ['Process', 'Compliance', 'Security'] },
+  { title: 'Company', links: ['Who We Are', 'Careers', 'Partner Program', 'News'] },
+  { title: 'Resources', links: ['All Resources'] },
+  { title: 'Contact', links: ['(330) 362-8319', 'Sales@drips.com', 'Contact Us'] },
+];
+const href = (l: string) => (l.startsWith('(') ? 'tel:+13303628319' : l.includes('@') ? `mailto:${l}` : '#');
+---
+<footer class="footer" id="partners" data-reveal-group>
+  <img class="footer__rings" data-rings src="/assets/footer-rings-d.svg" alt="" aria-hidden="true" />
+  <div class="container footer__inner">
+    <div class="footer__brand-row">
+      <div class="footer__brand">
+        <img src="/assets/logo-white.svg" alt="Drips" width="110" height="49.651" />
+        <p class="display">Conversations that click.</p>
+      </div>
+      <a class="footer__linkedin" href="https://www.linkedin.com/company/drips/" target="_blank" rel="noopener">Follow us on LinkedIn&nbsp;&nbsp;↗</a>
+    </div>
+
+    <nav class="footer__cols" aria-label="Footer">
+      {columns.map((c) => (
+        <div class="footer__col">
+          <p class="footer__heading">{c.title}</p>
+          <ul>{c.links.map((l) => <li><a href={href(l)}>{l}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+
+    <div class="footer__legal">
+      <p>© 2026 Drips. All Rights Reserved.</p>
+      <div><a href="#">Privacy Policy</a><a href="#">Terms of use</a></div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { position: relative; overflow: hidden; background: var(--navy); color: #fff; padding: 90px 0 57px; }
+  .footer__rings { position: absolute; left: calc(66.67% + 70px); top: 91px; width: 540px; height: auto; transform-origin: 50% 0; pointer-events: none; }
+  @media (min-width: 1440px) { .footer__rings { left: calc(50% + 310px); } }
+  .footer__inner { position: relative; }
+  .footer__brand-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .footer__brand { display: flex; flex-direction: column; gap: 18px; }
+  .footer__brand img { width: 110px; height: auto; }
+  .footer__brand p { font-size: 32px; letter-spacing: -0.01em; }
+  .footer__linkedin {
+    padding: 10px 16px; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px;
+    font-size: 14px; font-weight: 600; white-space: nowrap;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .footer__linkedin:hover { background: rgba(255,255,255,0.08); border-color: #fff; }
+
+  .footer__cols { display: flex; flex-wrap: wrap; gap: 48px; margin-top: 63px; }
+  .footer__col { display: flex; flex-direction: column; gap: 14px; }
+  .footer__col ul { display: flex; flex-direction: column; gap: 14px; }
+  .footer__heading { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.5); }
+  .footer__col a { font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.85); white-space: nowrap; transition: color 150ms; }
+  .footer__col a:hover { color: #fff; }
+
+  .footer__legal {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin-top: 71px; padding-top: 28px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 14px;
+  }
+  .footer__legal p { color: rgba(255,255,255,0.55); }
+  .footer__legal div { display: flex; gap: 24px; font-weight: 500; }
+  .footer__legal a { color: rgba(255,255,255,0.7); }
+  .footer__legal a:hover { color: #fff; }
+
+  @media (max-width: 760px) {
+    .footer { padding: 64px 0 40px; }
+    .footer__brand-row { flex-direction: column; align-items: flex-start; }
+    .footer__brand p { font-size: 26px; }
+    .footer__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 24px; margin-top: 48px; }
+    .footer__col a { white-space: normal; }
+    .footer__rings { left: auto; right: -260px; opacity: 0.5; }
+  }
+</style>

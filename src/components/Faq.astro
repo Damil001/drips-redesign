@@ -1,0 +1,112 @@
+---
+import Button from './Button.astro';
+// Q1 answer is from the Figma design; Q2–Q4 answers are placeholders to confirm with Drips.
+const faqs = [
+  {
+    q: 'How does Drips integrate with existing systems, such as CRMs, marketing automations, and analytics tools?',
+    a: 'Drips offers an open API and a team that tailors integrations with your CRM, marketing automation, dialers, analytics tools and call center, including Salesforce, HubSpot, Genesys and Zapier.',
+  },
+  {
+    q: 'What support does Drips offer during implementation and after campaign launch?',
+    a: 'You get a dedicated Drips team from kickoff onward. They design and launch your first campaigns within 30 days, then keep optimizing scripts, timing and targeting against your outcomes.',
+  },
+  {
+    q: "What industries benefit the most from Drips' services?",
+    a: 'Drips is built for regulated industries: healthcare payers and providers, insurance, financial services and higher education, where compliance and response rates both matter.',
+  },
+  {
+    q: "How does Drips' Conversations as a Service (CaaS) differ from traditional consumer outreach methods?",
+    a: 'Instead of one-way blasts or cold calls, Drips starts a two-way text conversation that adapts to each reply, backed by a team and a compliance engine that enforces 1,000+ rules on every message.',
+  },
+];
+---
+<section class="faq" id="company">
+  <div class="container faq__grid">
+    <div class="faq__intro" data-reveal>
+      <span class="eyebrow"><img src="/assets/drop-eyebrow.svg" alt="" />FAQ</span>
+      <h2 class="faq__title display">Get your questions <span class="accent">answered.</span></h2>
+      <p class="faq__lede">Still curious? Our team is happy to walk you through how Drips fits your outreach.</p>
+      <Button label="Contact us" href="#contact" />
+    </div>
+
+    <div class="faq__list" data-reveal>
+      {faqs.map((f, i) => (
+        <div class="faq__item" data-open={i === 0 ? 'true' : 'false'}>
+          <h3>
+            <button class="faq__q" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`faq-a-${i}`} id={`faq-q-${i}`}>
+              <span>{f.q}</span>
+              <span class="faq__toggle" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+            <div><p>{f.a}</p></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.faq__q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest<HTMLElement>('.faq__item')!;
+      const open = item.dataset.open === 'true';
+      document.querySelectorAll<HTMLElement>('.faq__item').forEach((el) => {
+        el.dataset.open = 'false';
+        el.querySelector('.faq__q')!.setAttribute('aria-expanded', 'false');
+      });
+      if (!open) { item.dataset.open = 'true'; btn.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+</script>
+
+<style>
+  .faq { padding: var(--section-y) 0; background: #fff; }
+  .faq__grid { display: grid; grid-template-columns: 411px 1fr; gap: 132px; align-items: start; }
+  .faq__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .faq__title { font-size: clamp(38px, 3.6vw, 52px); line-height: 1.04; letter-spacing: -0.025em; }
+  .faq__lede { font-size: 17px; line-height: 1.55; color: var(--ink-70); }
+
+  .faq__item { border-bottom: 1px solid var(--line); }
+  .faq__item:first-child { border-top: 1px solid var(--line); }
+  .faq__q {
+    width: 100%;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
+    padding: 28px 0;
+    text-align: left;
+    font-size: 19px; font-weight: 600; line-height: 1.4;
+  }
+  .faq__q:hover { color: var(--blue); }
+  .faq__toggle {
+    position: relative; flex: none;
+    width: 36px; height: 36px; border-radius: 999px;
+    background: var(--soft);
+    transition: background-color 200ms ease-out;
+  }
+  .faq__toggle::before, .faq__toggle::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 11px; height: 2px; margin: -1px 0 0 -5.5px;
+    background: var(--navy); border-radius: 2px;
+    transition: transform 250ms var(--ease-out), background-color 200ms;
+  }
+  .faq__toggle::after { transform: rotate(90deg); }
+  .faq__item[data-open='true'] .faq__toggle { background: var(--blue); }
+  .faq__item[data-open='true'] .faq__toggle::before,
+  .faq__item[data-open='true'] .faq__toggle::after { background: #fff; transform: rotate(0); }
+
+  .faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-out); }
+  .faq__a > div { overflow: hidden; }
+  .faq__a p { padding: 0 60px 28px 0; font-size: 16px; line-height: 1.6; color: var(--ink-70); }
+  .faq__item[data-open='true'] .faq__a { grid-template-rows: 1fr; }
+  .faq__item[data-open='true'] .faq__q { padding-bottom: 14px; }
+  .faq__q { transition: padding 300ms var(--ease-out); }
+
+  @media (max-width: 1100px) {
+    .faq__grid { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 760px) {
+    .faq__q { font-size: 17px; padding: 22px 0; }
+    .faq__a p { padding-right: 0; }
+  }
+</style>

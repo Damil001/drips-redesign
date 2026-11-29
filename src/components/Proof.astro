@@ -1,0 +1,45 @@
+---
+const stats = [
+  { value: 6, suffix: 'B', plus: '+', label: 'touchpoints delivered' },
+  { value: 0, suffix: '', plus: '', label: 'compliance violations in 10 years' },
+  { value: 1000, suffix: '', plus: '+', label: 'compliance rules on every message' },
+  { value: 30, suffix: ' ', plus: 'days', label: 'from kickoff to live, ROI in 90' },
+];
+---
+<section class="proof" data-reveal-group>
+  <div class="container">
+    <ul class="proof__stats">
+      {stats.map((s) => (
+        <li class="proof__stat">
+          <p class="proof__value display">
+            <span data-count={s.value}>{s.value.toLocaleString('en-US')}</span>{s.suffix}<span class="proof__plus">{s.plus}</span>
+          </p>
+          <p class="proof__label">{s.label}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proof { padding: 72px 0; background: #fff; }
+  .proof__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .proof__stat { display: flex; flex-direction: column; gap: 10px; }
+  .proof__stat + .proof__stat { border-left: 1px solid var(--line); padding-left: 24px; }
+  .proof__value { font-size: 64px; line-height: 1; letter-spacing: -0.025em; white-space: nowrap; }
+  .proof__plus { color: var(--blue); }
+  .proof__label { font-size: 16px; font-weight: 500; line-height: 1.4; color: rgba(11, 27, 58, 0.72); max-width: 254px; }
+
+  @media (max-width: 1100px) {
+    .proof__value { font-size: 52px; }
+  }
+  @media (max-width: 860px) {
+    .proof__stats { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
+    .proof__stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  }
+  @media (max-width: 760px) {
+    .proof { padding: 56px 0; }
+    .proof__value { font-size: 44px; }
+    .proof__label { font-size: 15px; }
+  }
+</style>

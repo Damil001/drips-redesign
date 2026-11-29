@@ -1,0 +1,179 @@
+---
+const compliance = [
+  { v: '~1B', l: 'regulated-industry interactions' },
+  { v: '10 yrs', l: 'in regulated industries' },
+  { v: '0', l: 'compliance violations' },
+  { v: '1,000+', l: 'compliance rules enforced' },
+];
+---
+<section class="why" id="platform">
+  <div class="container">
+    <header class="why__header" data-reveal>
+      <span class="eyebrow"><img src="/assets/drop-eyebrow.svg" alt="" />Why Drips</span>
+      <h2 class="why__title display">Most platforms hand you a tool.<br /><span class="accent">Drips gives you a team.</span></h2>
+    </header>
+
+    <div class="why__grid">
+      <a href="#" class="card card--outcomes card-link" data-reveal>
+        <div class="card__content">
+          <p class="card__kicker">Outcomes Driven</p>
+          <h3 class="card__title display">A dedicated team, not just software.</h3>
+          <p class="card__body">Industry specialists work alongside you to close care gaps, complete enrollments and get invoices paid.</p>
+          <span class="text-link">Learn more <span class="arrow">→</span></span>
+        </div>
+        <img class="card__rings card__rings--outcomes" src="/assets/why-outcomes-rings-p.svg" alt="" aria-hidden="true" />
+        <img class="card__photo" src="/assets/why-outcomes-photo.png" alt="" width="260" height="358" />
+      </a>
+
+      <a href="#video" class="card card--conversation card-link" data-reveal style="transition-delay: 120ms">
+        <div class="card__content">
+          <p class="card__kicker">Conversation Powered</p>
+          <h3 class="card__title display">Built around how people actually talk.</h3>
+          <p class="card__body">Drips starts with a question and evolves from there, meeting people where they are, whenever they're ready.</p>
+          <span class="text-link">See how Drips works <span class="arrow">→</span></span>
+        </div>
+        <img class="card__rings card__rings--conversation" src="/assets/why-conversation-rings.svg" alt="" aria-hidden="true" />
+        <div class="phone" aria-hidden="true">
+          <div class="phone__screen">
+            <p class="msg msg--in">Quick question: is Thursday still good for your visit?</p>
+            <p class="msg msg--out">Can we do Friday?</p>
+            <p class="msg msg--in">Done! Friday at 10am is booked.</p>
+          </div>
+        </div>
+      </a>
+
+      <a href="#" class="card card--compliance card-link" data-reveal>
+        <img class="card__rings card__rings--compliance" src="/assets/why-compliance-rings-p.svg" alt="" aria-hidden="true" />
+        <div class="compliance__content">
+          <p class="card__kicker">Compliance Proven</p>
+          <h3 class="compliance__title display">Zero compliance violations in nearly a billion conversations.</h3>
+          <p class="card__body">Every conversation runs through a compliance engine that enforces 1,000+ rules drawn from HIPAA, TCPA, FCC, CMS and state regulations.</p>
+          <span class="text-link">Learn more <span class="arrow">→</span></span>
+        </div>
+        <ul class="compliance__stats">
+          {compliance.map((s) => (
+            <li><p class="display">{s.v}</p><span>{s.l}</span></li>
+          ))}
+        </ul>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why { padding: var(--section-y) 0 120px; background: #fff; }
+  .why__header { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+  .why__title { font-size: clamp(36px, 3.9vw, 56px); line-height: 1.04; letter-spacing: -0.025em; max-width: 900px; }
+
+  .why__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 60px; }
+
+  .card {
+    position: relative;
+    display: block;
+    height: 470px;
+    border-radius: 32px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .card__content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 48px; }
+  .card__kicker { font-size: 14px; font-weight: 600; }
+  .card__title { font-size: 30px; line-height: 1.08; letter-spacing: -0.015em; }
+  .card__body { font-size: 16px; line-height: 1.55; max-width: 532px; }
+
+  .card__rings, .card__photo, .phone {
+    position: absolute;
+    left: 50%;
+    transition: transform 600ms var(--ease-out);
+  }
+  .card:hover .card__photo, .card:hover .phone { transform: translate(-50%, -12px); }
+  .card:hover .card__rings { transform: translateX(-50%) scale(1.06); }
+
+  .card--outcomes { background: var(--soft); }
+  .card--outcomes .card__kicker { color: var(--blue); }
+  .card--outcomes .card__body { color: var(--ink-70); }
+  .card__rings--outcomes { top: 187px; width: 372px; height: auto; transform: translateX(-50%); }
+  .card__photo { top: 243px; width: 260px; height: auto; transform: translateX(-50%); }
+
+  .card--conversation { background: var(--blue); color: #fff; }
+  .card--conversation .card__kicker { color: rgba(255,255,255,0.85); }
+  .card--conversation .card__body { color: rgba(255,255,255,0.85); }
+  .card--conversation .text-link { color: #fff; }
+  .card__rings--conversation { top: 183px; width: 320px; height: auto; transform: translateX(-50%); }
+  .phone {
+    top: 243px; width: 340px; height: 420px;
+    transform: translateX(-50%);
+    padding: 8px;
+    background: var(--navy);
+    border-radius: 40px;
+    box-shadow: 0 12px 28px rgba(5,15,41,0.18);
+  }
+  .phone__screen {
+    height: 100%;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 22px 14px 14px;
+    background: #fff;
+    border-radius: 32px;
+  }
+  .msg { max-width: 244px; padding: 9px 12px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+  .msg--in { align-self: flex-start; background: var(--soft); color: var(--navy); border-radius: 16px 16px 16px 4px; }
+  .msg--out { align-self: flex-end; background: var(--blue); color: #fff; border-radius: 16px 16px 4px 16px; }
+  .card--conversation.is-in .msg { animation: msg-in 450ms var(--ease-out) both; }
+  .card--conversation.is-in .msg:nth-child(1) { animation-delay: 500ms; }
+  .card--conversation.is-in .msg:nth-child(2) { animation-delay: 1300ms; }
+  .card--conversation.is-in .msg:nth-child(3) { animation-delay: 2100ms; }
+  @keyframes msg-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+
+  .card--compliance {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 420px;
+    display: grid;
+    grid-template-columns: 1fr 572px;
+    gap: 36px;
+    align-items: start;
+    padding: 77px 56px 77px 56px;
+    background: var(--navy);
+    color: #fff;
+  }
+  .card__rings--compliance { left: auto; right: -110px; top: -150px; width: 540px; height: auto; transform: none; opacity: 1; }
+  .card--compliance:hover .card__rings--compliance { transform: scale(1.04); }
+  .compliance__content { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-top: 7px; }
+  .card--compliance .card__kicker { color: var(--blue-light); }
+  .compliance__title { font-size: 40px; line-height: 1.08; letter-spacing: -0.015em; max-width: 560px; }
+  .card--compliance .card__body { color: rgba(255,255,255,0.7); max-width: 500px; }
+  .card--compliance .text-link { color: #fff; }
+  .compliance__stats { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compliance__stats li {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 22px 24px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    backdrop-filter: blur(2px);
+  }
+  .compliance__stats p { font-size: 44px; letter-spacing: -0.015em; line-height: normal; }
+  .compliance__stats span { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.65); }
+
+  @media (max-width: 1100px) {
+    .card__content { padding: 36px; }
+    .card--compliance { grid-template-columns: 1fr; padding: 48px 36px; }
+  }
+  @media (max-width: 860px) {
+    .why__grid { grid-template-columns: 1fr; margin-top: 40px; }
+    .card { height: 500px; }
+  }
+  @media (max-width: 760px) {
+    .why { padding-bottom: var(--section-y); }
+    .card { height: 520px; border-radius: 24px; }
+    .card__content { padding: 28px; }
+    .card__title { font-size: 26px; }
+    .card__rings--outcomes, .card__rings--conversation, .card__photo, .phone { top: auto; bottom: -180px; }
+    .card__rings--outcomes, .card__rings--conversation { bottom: -240px; }
+    .card--compliance { height: auto; padding: 36px 24px; border-radius: 24px; }
+    .compliance__title { font-size: 30px; }
+    .compliance__stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .compliance__stats li { padding: 16px; }
+    .compliance__stats p { font-size: 30px; }
+    .compliance__stats span { font-size: 12px; }
+  }
+</style>

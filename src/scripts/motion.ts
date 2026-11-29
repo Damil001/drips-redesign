@@ -1,0 +1,32 @@
+// Scroll reveals, ring pulses and number counters (Figma "ScrollIn" variants: step 0 → final).
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const countUp = (el: HTMLElement) => {
+  const target = Number(el.dataset.count);
+  if (!target || reduce) return;
+  const duration = 1400;
+  const start = performance.now();
+  const tick = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased).toLocaleString('en-US');
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  el.textContent = '0';
+  requestAnimationFrame(tick);
+};
+
+const io = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el = entry.target as HTMLElement;
+      el.classList.add('is-in');
+      el.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+      io.unobserve(el);
+    }
+  },
+  { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
+);
+
+document.querySelectorAll('[data-reveal], [data-reveal-group]').forEach((el) => io.observe(el));
