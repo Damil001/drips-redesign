@@ -1,0 +1,187 @@
+---
+/**
+ * Drips design system showcase: tokens, primitives and every page block with sample content.
+ * New pages are built only from what's on this page (see DESIGN_SYSTEM.md).
+ */
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Button from '../components/Button.astro';
+import ChatThread from '../design-system/primitives/ChatThread.astro';
+import BenefitList from '../design-system/primitives/BenefitList.astro';
+import BlockRenderer from '../design-system/BlockRenderer.astro';
+
+const colors = [
+  { name: 'Navy', token: '--navy', value: '#0b1b3a', use: 'Text, dark sections' },
+  { name: 'Blue', token: '--blue', value: '#0f66f0', use: 'Buttons, active states' },
+  { name: 'Blue accent', token: '--blue-accent', value: '#1672fd', use: 'Title highlights' },
+  { name: 'Blue light', token: '--blue-light', value: '#5c9eff', use: 'Highlights on navy' },
+  { name: 'Blue deep', token: '--blue-deep', value: '#084dbf', use: 'Hover, tags' },
+  { name: 'Blue tint', token: '--blue-tint', value: '#d6e5ff', use: 'Tags, icon chips' },
+  { name: 'Soft', token: '--soft', value: '#f6f8fc', use: 'Light section background' },
+  { name: 'White', token: '--white', value: '#ffffff', use: 'Surfaces' },
+];
+
+const type = [
+  { label: 'Display XL · Funnel Display 600', cls: 'ds-t-xl', sample: 'Conversations that click.' },
+  { label: 'Display L · Funnel Display 600', cls: 'ds-t-lg', sample: 'Every account has a next step.' },
+  { label: 'Display M · Funnel Display 600', cls: 'ds-t-md', sample: 'Compliance built in.' },
+  { label: 'Body L · Plus Jakarta Sans 400', cls: 'ds-t-body-lg', sample: 'Two-way text conversations that get replies and drive action.' },
+  { label: 'Body · Plus Jakarta Sans 400', cls: 'ds-t-body', sample: 'Drips starts a real two-way conversation, so your team spends time on accounts ready to act.' },
+  { label: 'Label · Plus Jakarta Sans 600', cls: 'ds-t-label', sample: 'Learn more' },
+];
+
+const conversation = [
+  { from: 'drips' as const, text: 'Hi Robert, open enrollment ends soon. Reply 1 to review your plan options.' },
+  { from: 'customer' as const, text: '1' },
+  { from: 'drips' as const, text: 'Great. Here are your two best options. Want a quick call to compare them?' },
+];
+
+const blocks = [
+  {
+    name: 'hero',
+    note: 'Top of every page. Add a conversation to show a phone beside the copy; leave it out for a centred hero.',
+    section: { type: 'hero', eyebrow: 'Healthcare Payers', title: 'Meet members', highlight: 'where they are.', subhead: 'Payers use Drips to increase enrollment and retention, boost participation, and improve health outcomes.', primaryCta: { label: 'See a Demo', href: '#contact' }, secondaryCta: { label: 'Talk to our team', href: '#contact' }, conversation },
+  },
+  {
+    name: 'useCaseTabs',
+    note: 'Two to six use cases, each with copy, up to four bullets, an optional sample conversation and a CTA.',
+    section: {
+      type: 'useCaseTabs', eyebrow: 'Solutions', title: 'One platform,', highlight: 'every stage.', intro: 'From first contact to renewal, Drips starts the conversation that moves people to act.',
+      items: [
+        { label: 'Enroll', title: 'Turn interest into enrollments', body: 'Reach people who ignore calls and email with a text that gets a reply.', bullets: ['Reach hard-to-reach members', 'Book follow-up calls automatically', 'Compliance on every message'], conversation, cta: { label: 'Learn more', href: '#' } },
+        { label: 'Retain', title: 'Keep members engaged', body: 'Check in at the right moments so members stay active and informed.', bullets: ['Timely reminders', 'Two-way answers'], cta: { label: 'Learn more', href: '#' } },
+      ],
+    },
+  },
+  {
+    name: 'cardGrid',
+    note: 'Two to six short benefit or feature cards.',
+    section: { type: 'cardGrid', eyebrow: 'Why Drips', title: 'Built for', highlight: 'regulated industries.', intro: 'Everything you need to reach people compliantly.', cards: [ { title: 'Two-way conversations', body: 'Messages that invite a reply and adapt to each answer.' }, { title: 'Compliance engine', body: '1,000+ rules from HIPAA, TCPA, FCC and state regulations.' }, { title: 'A dedicated team', body: 'Specialists who design, launch and tune your campaigns.', cta: { label: 'Meet the team', href: '#' } } ] },
+  },
+  {
+    name: 'proofBand',
+    note: 'Navy band for proof. Stats are optional: leave them out when there are no approved numbers.',
+    section: { type: 'proofBand', eyebrow: 'Results', title: 'The difference shows up', highlight: 'in the numbers.', body: 'We don’t chase metrics. We deliver outcomes, trained on nearly a billion regulated-industry conversations.', stats: [ { value: '6B+', label: 'Touchpoints delivered' }, { value: '30 days', label: 'From kickoff to live' }, { value: '0', label: 'Compliance violations' } ], cta: { label: 'Learn more', href: '#' } },
+  },
+  {
+    name: 'complianceFaq',
+    note: 'Compliance story with certification pills, plus an FAQ accordion.',
+    section: { type: 'complianceFaq', title: 'Compliance built in,', highlight: 'not bolted on.', body: 'The Drips compliance engine governs every conversation automatically, so your team can modernise outreach without becoming compliance experts.', badges: ['HIPAA', 'TCPA', 'ISO 27001', 'HITRUST'], faqs: [ { q: 'How does Drips stay compliant?', a: 'Every message runs through a compliance engine that enforces 1,000+ rules before it is sent.' }, { q: 'How fast can we launch?', a: 'Most teams are live within 30 days and see ROI within 90.' } ] },
+  },
+  {
+    name: 'contactCta',
+    note: 'Closing section with the contact form. Use the doc’s final CTA as title, body and button label.',
+    section: { type: 'contactCta', title: 'Ready to start the conversation?', body: 'See how a two-way conversation can move your numbers without growing your team.', ctaLabel: 'Talk to our team' },
+  },
+];
+---
+<Base title="Drips Design System" description="Tokens, components and page blocks used to build every Drips page, by people and by the dev assistant.">
+  <Nav />
+  <main class="ds">
+    <section class="ds-intro">
+      <div class="container">
+        <span class="eyebrow"><img src="/assets/drop-eyebrow.svg" alt="" width="10.235" height="14" />Design system</span>
+        <h1 class="display">Drips design system</h1>
+        <p>Every Drips page is built from these tokens and blocks. The dev assistant turns a content doc into a page using only what's on this page, so new pages always look like Drips.</p>
+      </div>
+    </section>
+
+    <section class="ds-sec container">
+      <h2 class="ds-h">Colour</h2>
+      <ul class="ds-colors">
+        {colors.map((c) => (
+          <li>
+            <span class="ds-swatch" style={`background:${c.value}`}></span>
+            <strong>{c.name}</strong>
+            <code>var({c.token})</code>
+            <span>{c.value} · {c.use}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ds-sec container">
+      <h2 class="ds-h">Type</h2>
+      <ul class="ds-type">
+        {type.map((t) => (
+          <li><span class="ds-label">{t.label}</span><p class={t.cls}>{t.sample}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ds-sec container">
+      <h2 class="ds-h">Primitives</h2>
+      <div class="ds-prims">
+        <div class="ds-prim">
+          <span class="ds-label">Buttons</span>
+          <div class="ds-row"><Button label="Primary" href="#" arrow /><Button label="Secondary" href="#" variant="secondary" /></div>
+          <span class="ds-label">Eyebrow</span>
+          <span class="eyebrow"><img src="/assets/drop-eyebrow.svg" alt="" width="10.235" height="14" />Section label</span>
+          <span class="ds-label">Text link</span>
+          <a class="text-link" href="#">Learn more <span class="arrow">→</span></a>
+          <span class="ds-label">Benefit list</span>
+          <BenefitList items={['Reach people who ignore calls', 'Compliance on every message']} />
+        </div>
+        <div class="ds-prim ds-prim--center">
+          <span class="ds-label">Chat thread</span>
+          <ChatThread messages={conversation} size="sm" />
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec container">
+      <h2 class="ds-h">Page blocks</h2>
+      <p class="ds-sub">A page is a list of these blocks, written as JSON in <code>src/content/pages/&lt;slug&gt;.json</code>. Each one below shows its <code>type</code> and when to use it.</p>
+    </section>
+    {blocks.map((b) => (
+      <div class="ds-block">
+        <div class="container ds-block__label"><code>{b.name}</code><span>{b.note}</span></div>
+        <BlockRenderer section={b.section} />
+      </div>
+    ))}
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .ds-intro { padding: 170px 0 40px; background: var(--soft); }
+  .ds-intro .container { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .ds-intro h1 { font-size: clamp(42px, 5vw, 72px); letter-spacing: -0.03em; line-height: 1; }
+  .ds-intro p { font-size: 19px; line-height: 1.55; color: var(--ink-70); max-width: 680px; }
+  .ds-sec { padding-top: 64px; }
+  .ds-h { font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: -0.02em; margin-bottom: 24px; }
+  .ds-sub { font-size: 17px; color: var(--ink-70); max-width: 680px; }
+  .ds code { font-size: 13px; padding: 2px 6px; background: var(--soft); border-radius: 6px; color: var(--blue-deep); }
+  .ds-label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-60); }
+
+  .ds-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .ds-colors li { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-70); }
+  .ds-colors strong { color: var(--navy); font-size: 15px; }
+  .ds-swatch { height: 88px; border-radius: 16px; border: 1px solid var(--line); margin-bottom: 6px; }
+
+  .ds-type { display: flex; flex-direction: column; gap: 22px; }
+  .ds-type li { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: baseline; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .ds-t-xl { font-family: var(--font-display); font-weight: 600; font-size: 64px; letter-spacing: -0.03em; line-height: 1; }
+  .ds-t-lg { font-family: var(--font-display); font-weight: 600; font-size: 48px; letter-spacing: -0.025em; line-height: 1.04; }
+  .ds-t-md { font-family: var(--font-display); font-weight: 600; font-size: 36px; letter-spacing: -0.02em; }
+  .ds-t-body-lg { font-size: 20px; line-height: 1.5; color: var(--ink-70); }
+  .ds-t-body { font-size: 16px; line-height: 1.55; color: var(--ink-70); }
+  .ds-t-label { font-size: 15px; font-weight: 600; }
+
+  .ds-prims { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .ds-prim { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 40px; background: var(--soft); border-radius: 24px; }
+  .ds-prim--center { align-items: center; }
+  .ds-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .ds-block { margin-top: 64px; border-top: 1px dashed rgba(11, 27, 58, 0.2); }
+  .ds-block__label { display: flex; align-items: center; gap: 14px; padding-block: 16px; font-size: 14px; color: var(--ink-70); }
+  .ds-block__label code { font-size: 15px; font-weight: 600; }
+
+  @media (max-width: 960px) {
+    .ds-colors { grid-template-columns: repeat(2, 1fr); }
+    .ds-type li { grid-template-columns: 1fr; gap: 8px; }
+    .ds-prims { grid-template-columns: 1fr; }
+    .ds-t-xl { font-size: 44px; } .ds-t-lg { font-size: 36px; } .ds-t-md { font-size: 28px; }
+  }
+</style>

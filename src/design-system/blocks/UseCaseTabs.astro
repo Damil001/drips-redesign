@@ -1,0 +1,129 @@
+---
+import Button from '../../components/Button.astro';
+import SectionHeading from '../primitives/SectionHeading.astro';
+import BenefitList from '../primitives/BenefitList.astro';
+import ChatThread from '../primitives/ChatThread.astro';
+
+interface Item {
+  label: string;
+  title: string;
+  body: string;
+  bullets: string[];
+  conversation?: { from: 'drips' | 'customer'; text: string }[];
+  cta?: { label: string; href: string };
+}
+interface Props { eyebrow?: string; title: string; highlight?: string; intro?: string; items: Item[]; id?: string }
+const { eyebrow, title, highlight, intro, items, id = 'use-cases' } = Astro.props;
+---
+<section class="uct" id={id} data-tabs>
+  <div class="container">
+    <div class="split-header" data-reveal>
+      <SectionHeading eyebrow={eyebrow} title={title} highlight={highlight} />
+      {intro && <p class="uct__intro">{intro}</p>}
+    </div>
+
+    <div class="uct__tabs" role="tablist" aria-label={title} data-reveal>
+      {items.map((item, i) => (
+        <button class="uct__tab" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          <img src="/assets/drop-white.svg" alt="" width="10.235" height="14" />{item.label}
+        </button>
+      ))}
+    </div>
+
+    {items.map((item, i) => (
+      <div class:list={['uct__panel', !item.conversation?.length && 'uct__panel--solo']} role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
+        <div class="uct__content">
+          <h3 class="uct__title display">{item.title}</h3>
+          <p class="uct__body">{item.body}</p>
+          {item.bullets.length > 0 && <BenefitList items={item.bullets} />}
+          {item.cta && <Button label={item.cta.label} href={item.cta.href} arrow />}
+        </div>
+        {item.conversation?.length && (
+          <div class="uct__visual">
+            <img class="uct__rings" src="/assets/industry-rings-d.svg" alt="" aria-hidden="true" />
+            <ChatThread messages={item.conversation} size="sm" />
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!;
+        panel.hidden = !on;
+        if (on) panel.querySelectorAll('[data-chat]').forEach((c) => { c.classList.remove('is-live'); void (c as HTMLElement).offsetWidth; c.classList.add('is-live'); });
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const next = tabs[(i + d + tabs.length) % tabs.length];
+        next.focus();
+        select(next);
+      });
+    });
+  });
+</script>
+
+<style>
+  .uct { padding: var(--section-y) 0; background: #fff; }
+  .uct__intro { font-size: 18px; line-height: 1.5; color: var(--ink-70); max-width: 440px; }
+
+  .uct__tabs {
+    display: inline-flex; gap: 8px; max-width: 100%;
+    margin-top: 64px; padding: 6px;
+    background: var(--soft); border-radius: 999px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .uct__tab {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; color: var(--ink-75); white-space: nowrap;
+    transition: background-color 200ms ease-out, color 200ms ease-out;
+  }
+  .uct__tab img { display: none; width: 10.235px; height: 14px; }
+  .uct__tab:hover { color: var(--navy); }
+  .uct__tab[aria-selected='true'] { background: var(--blue); color: #fff; }
+  .uct__tab[aria-selected='true'] img { display: block; }
+
+  .uct__panel {
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 420px; gap: 48px; align-items: center;
+    margin-top: 32px; padding: 64px;
+    background: var(--soft); border-radius: 32px;
+  }
+  .uct__panel--solo { grid-template-columns: 1fr; }
+  .uct__panel[hidden] { display: none; }
+  .uct__panel:not([hidden]) { animation: panel-in 450ms var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } }
+
+  .uct__content, .uct__visual { min-width: 0; }
+  .uct__content { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .uct__title { font-size: clamp(30px, 3vw, 42px); line-height: 1.06; letter-spacing: -0.02em; max-width: 560px; }
+  .uct__body { font-size: 18px; line-height: 1.55; color: var(--ink-70); max-width: 540px; }
+
+  .uct__visual { position: relative; display: flex; justify-content: center; }
+  .uct__rings { position: absolute; width: 360px; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .uct__visual :global(.phone) { position: relative; }
+
+  @media (max-width: 1100px) {
+    .uct__panel { grid-template-columns: 1fr; padding: 48px 40px; }
+  }
+  @media (max-width: 760px) {
+    .uct__tabs { margin-top: 40px; border-radius: 28px; }
+    .uct__panel { padding: 32px 22px; border-radius: 24px; gap: 36px; }
+    .uct__body { font-size: 16px; }
+    .uct__rings { width: 300px; }
+  }
+</style>

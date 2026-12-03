@@ -1,0 +1,42 @@
+---
+import SectionHeading from '../primitives/SectionHeading.astro';
+interface Props {
+  eyebrow?: string; title: string; highlight?: string; body: string;
+  stats: { value: string; label: string }[];
+  cta?: { label: string; href: string };
+}
+const { eyebrow, title, highlight, body, stats, cta } = Astro.props;
+---
+<section class="pb" data-reveal-group>
+  <img class="pb__rings" data-rings src="/assets/results-rings-d.svg" alt="" aria-hidden="true" />
+  <div class="container pb__inner">
+    <div class="pb__head" data-reveal>
+      <SectionHeading tone="dark" eyebrow={eyebrow} title={title} highlight={highlight} />
+      <div class="pb__side">
+        <p class="pb__body">{body}</p>
+        {cta && <a class="text-link pb__link" href={cta.href}>{cta.label} <span class="arrow">→</span></a>}
+      </div>
+    </div>
+    {stats.length > 0 && (
+      <ul class="pb__stats" data-reveal>
+        {stats.map((s) => <li><p class="display">{s.value}</p><span>{s.label}</span></li>)}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .pb { position: relative; overflow: hidden; padding: var(--section-y) 0; background: var(--navy); color: #fff; }
+  .pb__rings { position: absolute; width: 540px; right: -80px; top: -300px; transform-origin: 50% 100%; pointer-events: none; }
+  .pb__inner { position: relative; }
+  .pb__head { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: end; }
+  .pb__side { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+  .pb__body { font-size: 18px; line-height: 1.55; color: rgba(255, 255, 255, 0.72); }
+  .pb__link { color: #fff; font-size: 16px; }
+  .pb__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 64px; }
+  .pb__stats li { padding: 32px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; }
+  .pb__stats p { font-size: 56px; letter-spacing: -0.02em; line-height: 1.1; }
+  .pb__stats span { font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.7); }
+  @media (max-width: 960px) { .pb__head { grid-template-columns: 1fr; gap: 24px; } .pb__stats { margin-top: 40px; } }
+  @media (max-width: 760px) { .pb__rings { right: -260px; opacity: 0.5; } }
+</style>

@@ -1,0 +1,19 @@
+---
+/** Renders one page section from its JSON description. Every block type in the schema must be handled here. */
+import PageHero from './blocks/PageHero.astro';
+import UseCaseTabs from './blocks/UseCaseTabs.astro';
+import CardGrid from './blocks/CardGrid.astro';
+import ProofBand from './blocks/ProofBand.astro';
+import ComplianceFaq from './blocks/ComplianceFaq.astro';
+import ContactCta from './blocks/ContactCta.astro';
+
+interface Props { section: { type: string; [key: string]: any } }
+const { section } = Astro.props;
+const { type, ...props } = section;
+---
+{type === 'hero' && <PageHero {...(props as any)} />}
+{type === 'useCaseTabs' && <UseCaseTabs {...(props as any)} />}
+{type === 'cardGrid' && <CardGrid {...(props as any)} />}
+{type === 'proofBand' && <ProofBand {...(props as any)} />}
+{type === 'complianceFaq' && <ComplianceFaq {...(props as any)} />}
+{type === 'contactCta' && <ContactCta {...(props as any)} />}

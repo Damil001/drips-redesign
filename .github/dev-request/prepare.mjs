@@ -15,7 +15,8 @@ const body = process.env.ISSUE_BODY ?? '';
 const match = body.match(/dda:request (\{.*?\}) -->/);
 if (!match) throw new Error('Issue has no dda:request block');
 const req = JSON.parse(match[1]);
-const task = (body.split('### Task')[1] ?? '').split('### Screenshots')[0].split('\n---')[0].trim();
+const task = (body.split('### Task')[1] ?? '').split(/### Screenshots|### Content/)[0].split('\n---')[0].trim();
+const content = (body.match(/<!-- dda:content-start -->\n?([\s\S]*?)\n?<!-- dda:content-end -->/) ?? [])[1]?.trim() ?? '';
 
 // Keep working files out of git.
 mkdirSync('.dda/screenshots', { recursive: true });
@@ -45,6 +46,24 @@ if (req.type === 'page' && req.figmaUrl) {
   ].join('\n');
 }
 
+// Content-doc pages: save the doc for the agent and switch the prompt to design-system mode.
+let buildMode = '';
+if (req.type === 'page' && req.source === 'content') {
+  if (!content) throw new Error('Content-doc request has no content');
+  writeFileSync('.dda/content.md', content);
+  buildMode = [
+    '## Build mode: page from a content doc',
+    '',
+    `The requester pasted the page's content doc. It's saved at \`.dda/content.md\`. Build the page **only from the Drips design system**:`,
+    '',
+    '1. Read `DESIGN_SYSTEM.md` first. It lists the blocks, their fields and limits, and the rules for turning a doc into a page.',
+    `2. Create \`src/content/pages/${req.slug}.json\` with \`"slug": "${req.slug}"\`. That file is the whole page: don't create .astro pages or new components, and don't edit existing ones.`,
+    '3. Keep the doc’s copy word for word, leave out notes addressed to the team, and never invent stats or claims.',
+    '4. Run `npm run build`. The schema check will name any field that doesn’t fit; fix the JSON until it passes.',
+    '5. In your summary, list anything from the doc you couldn’t place, shortened, or left out (including team notes you followed), so the reviewer can check it.',
+  ].join('\n');
+}
+
 // Reviewer feedback and answers from earlier rounds.
 const comments = JSON.parse(gh('api', `repos/${process.env.REPO}/issues/${process.env.ISSUE}/comments`, '--paginate'));
 const feedback = comments
@@ -55,7 +74,8 @@ const feedback = comments
 const template = readFileSync('.github/dev-request/prompt.md', 'utf8');
 const prompt = template
   .replaceAll('{{ISSUE}}', process.env.ISSUE)
-  .replaceAll('{{TYPE}}', req.type === 'bug' ? 'Fix a bug' : 'Build a new page')
+  .replaceAll('{{TYPE}}', req.type === 'bug' ? 'Fix a bug' : req.source === 'content' ? 'Build a new page from a content doc' : 'Build a new page from a Figma design')
+  .replaceAll('{{BUILD_MODE}}', buildMode)
   .replaceAll('{{URL}}', req.url)
   .replaceAll('{{VIEWPORT}}', req.viewport ?? 'not specified')
   .replaceAll('{{TASK}}', task)

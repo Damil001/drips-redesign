@@ -1,0 +1,60 @@
+---
+/**
+ * A two-way text conversation in a phone. Messages from Drips sit left in grey,
+ * customer replies sit right in blue. Bubbles appear one by one when scrolled into view.
+ */
+interface Message { from: 'drips' | 'customer'; text: string }
+interface Props { messages: Message[]; sender?: string; size?: 'md' | 'sm' }
+const { messages, sender = 'Text message', size = 'md' } = Astro.props;
+---
+<div class:list={['phone', `phone--${size}`]} data-chat aria-label="Example text conversation">
+  <div class="phone__screen">
+    <p class="phone__sender">{sender}</p>
+    {messages.map((m, i) => (
+      <p class:list={['bubble', m.from === 'drips' ? 'bubble--in' : 'bubble--out']} style={`--i:${i}`}>{m.text}</p>
+    ))}
+  </div>
+</div>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-live'); io.unobserve(e.target); }
+  }, { threshold: 0.35 });
+  document.querySelectorAll('[data-chat]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .phone {
+    width: 100%;
+    max-width: 340px;
+    padding: 8px;
+    background: var(--navy);
+    border-radius: 40px;
+    box-shadow: 0 24px 50px rgba(10, 26, 59, 0.18);
+  }
+  .phone--sm { max-width: 300px; }
+  .phone__screen {
+    display: flex; flex-direction: column; gap: 10px;
+    min-height: 360px;
+    padding: 22px 14px 18px;
+    background: #fff;
+    border-radius: 32px;
+  }
+  .phone--sm .phone__screen { min-height: 300px; }
+  .phone__sender {
+    align-self: center;
+    margin-bottom: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--ink-60);
+  }
+  .bubble { max-width: 84%; padding: 10px 13px; font-size: 13px; font-weight: 500; line-height: 1.45; }
+  .bubble--in { align-self: flex-start; background: var(--soft); color: var(--navy); border-radius: 16px 16px 16px 4px; }
+  .bubble--out { align-self: flex-end; background: var(--blue); color: #fff; border-radius: 16px 16px 4px 16px; }
+  [data-chat] .bubble { opacity: 0; transform: translateY(8px); }
+  [data-chat].is-live .bubble {
+    animation: bubble-in 450ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * 700ms + 200ms);
+  }
+  @keyframes bubble-in { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { [data-chat] .bubble { opacity: 1; transform: none; } }
+</style>

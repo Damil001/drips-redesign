@@ -1,6 +1,22 @@
 ---
 import Button from './Button.astro';
-const benefits = ['Live in 30 days, ROI in 90', '1,000+ compliance rules on every conversation', 'A dedicated team from launch onward'];
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  highlight?: string;
+  body?: string;
+  ctaLabel?: string;
+  benefits?: string[];
+}
+const {
+  eyebrow = 'Get started',
+  title = 'See how Drips can transform your outreach.',
+  highlight,
+  body,
+  ctaLabel = 'Get in touch',
+  benefits = ['Live in 30 days, ROI in 90', '1,000+ compliance rules on every conversation', 'A dedicated team from launch onward'],
+} = Astro.props;
 const fields = [
   [{ name: 'firstName', label: 'First name', ph: 'Jane', type: 'text', ac: 'given-name' }, { name: 'lastName', label: 'Last name', ph: 'Cooper', type: 'text', ac: 'family-name' }],
   [{ name: 'jobTitle', label: 'Job title', ph: 'Director of Member Engagement', type: 'text', ac: 'organization-title' }, { name: 'company', label: 'Company', ph: 'Acme Health', type: 'text', ac: 'organization' }],
@@ -11,8 +27,9 @@ const fields = [
   <img class="contact__rings" data-rings src="/assets/contact-rings-p.svg" alt="" aria-hidden="true" />
   <div class="container contact__grid">
     <div class="contact__intro" data-reveal>
-      <span class="eyebrow eyebrow--blue"><img src="/assets/drop-contact.svg" alt="" />Get started</span>
-      <h2 class="contact__title display">See how Drips can transform your outreach.</h2>
+      <span class="eyebrow eyebrow--blue"><img src="/assets/drop-contact.svg" alt="" />{eyebrow}</span>
+      <h2 class="contact__title display">{title}{highlight && <> <span class="contact__hl">{highlight}</span></>}</h2>
+      {body && <p class="contact__body">{body}</p>}
       <ul class="contact__benefits">
         {benefits.map((b) => <li><img src="/assets/benefit-icon-white.svg" alt="" width="26.235" height="30" />{b}</li>)}
       </ul>
@@ -39,7 +56,7 @@ const fields = [
         <input type="checkbox" name="consent" />
         <span>Yes, I would like to receive communications from Drips.</span>
       </label>
-      <Button label="Get in touch" type="submit" arrow full />
+      <Button label={ctaLabel} type="submit" arrow full />
       <p class="form__status" role="status" aria-live="polite"></p>
     </form>
   </div>
@@ -69,8 +86,11 @@ const fields = [
   .contact__rings { position: absolute; left: -45px; top: 455px; width: 610px; height: auto; transform-origin: 50% 0; pointer-events: none; }
   @media (min-width: 1440px) { .contact__rings { left: calc(50% - 765px); } }
   .contact__grid { position: relative; display: grid; grid-template-columns: 1fr 628px; gap: 24px; align-items: start; }
+  .contact__grid > * { min-width: 0; }
   .contact__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: 20px; }
   .contact__title { font-size: clamp(38px, 3.9vw, 56px); line-height: 1.04; letter-spacing: -0.025em; max-width: 519px; }
+  .contact__hl { color: #cfe0ff; }
+  .contact__body { font-size: 18px; line-height: 1.55; color: rgba(255,255,255,0.88); max-width: 500px; }
   .contact__benefits { display: flex; flex-direction: column; gap: 16px; }
   .contact__benefits li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; }
   .contact__benefits img { width: 26.235px; height: 30px; flex: none; }

@@ -1,0 +1,37 @@
+---
+/** Eyebrow pill + display title with an optional blue highlight. Used at the top of every block. */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  highlight?: string;
+  as?: 'h1' | 'h2';
+  size?: 'xl' | 'lg' | 'md';
+  tone?: 'light' | 'dark';
+  align?: 'left' | 'center';
+}
+const { eyebrow, title, highlight, as: Tag = 'h2', size = 'lg', tone = 'light', align = 'left' } = Astro.props;
+---
+<div class:list={['sh', `sh--${align}`, `sh--${tone}`]}>
+  {eyebrow && (
+    <span class:list={['eyebrow', tone === 'dark' && 'eyebrow--dark']}>
+      <img src={tone === 'dark' ? '/assets/drop-results.svg' : '/assets/drop-eyebrow.svg'} alt="" width="10.235" height="14" />
+      {eyebrow}
+    </span>
+  )}
+  <Tag class:list={['sh__title', 'display', `sh__title--${size}`]}>
+    {title}{highlight && <> <span class="sh__hl">{highlight}</span></>}
+  </Tag>
+</div>
+
+<style>
+  .sh { display: flex; flex-direction: column; gap: 20px; }
+  .sh--left { align-items: flex-start; }
+  .sh--center { align-items: center; text-align: center; }
+  .sh__title { letter-spacing: -0.025em; line-height: 1.04; max-width: 900px; }
+  .sh__title--xl { font-size: clamp(42px, 5.6vw, 76px); line-height: 1; letter-spacing: -0.03em; }
+  .sh__title--lg { font-size: clamp(36px, 3.9vw, 56px); }
+  .sh__title--md { font-size: clamp(30px, 3vw, 44px); }
+  .sh--light .sh__hl { color: var(--blue-accent); }
+  .sh--dark { color: #fff; }
+  .sh--dark .sh__hl { color: var(--blue-light); }
+</style>

@@ -21,6 +21,8 @@ You are the developer for the Drips marketing site, an Astro project in this rep
 
 {{FRESH}}
 
+{{BUILD_MODE}}
+
 ## How the project is organised
 
 - `src/pages/` holds the pages (`index.astro` is the homepage). A new page at `/careers` goes in `src/pages/careers.astro`.
@@ -28,13 +30,14 @@ You are the developer for the Drips marketing site, an Astro project in this rep
 - `src/styles/global.css` has the design tokens (colours, fonts, spacing) and shared classes (`.container`, `.eyebrow`, `.split-header`, `.text-link`, `.display`, `[data-reveal]`). Use the tokens instead of hard-coded values.
 - `src/layouts/Base.astro` is the page shell. Every page uses it, with `Nav` and `Footer`.
 - Images go in `public/assets/`.
+- `DESIGN_SYSTEM.md` describes the design system. Pages built from content docs are JSON files in `src/content/pages/`, rendered by `src/pages/[slug].astro` from the blocks in `src/design-system/`.
 - Breakpoints used across the site: 1100px, 960px, 760px. Every change must work on desktop and on mobile (390px wide).
 
 ## How to work
 
 1. Read the screenshots and/or the Figma render first, then find the code involved.
 2. Make the smallest change that fully solves the request. Don't refactor or restyle anything you weren't asked to touch.
-3. For a new page: build it from the Figma structure (text, colours, sizes, spacing), reusing existing components and tokens, and export any images or icons you need with the figma.mjs helper. If the design has no mobile frame, adapt it using the site's existing mobile patterns. Add a link to it in the Nav only if the task asks for that.
+3. For a new page from Figma: build it from the Figma structure (text, colours, sizes, spacing), reusing existing components and tokens, and export any images or icons you need with the figma.mjs helper. If the design has no mobile frame, adapt it using the site's existing mobile patterns. Add a link to it in the Nav only if the task asks for that.
 4. Run `npm run build`. It must pass. Fix any errors you caused.
 5. Only edit files under `src/` and `public/`. Never touch `.github/`, `package.json`, `package-lock.json` or config files: those changes are thrown away.
 

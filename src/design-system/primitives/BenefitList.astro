@@ -1,0 +1,20 @@
+---
+/** Checklist with the Drips drop icon. */
+interface Props { items: string[]; tone?: 'light' | 'dark' }
+const { items, tone = 'light' } = Astro.props;
+---
+<ul class:list={['bl', `bl--${tone}`]}>
+  {items.map((item) => (
+    <li>
+      <img src={tone === 'dark' ? '/assets/benefit-icon-white.svg' : '/assets/benefit-icon-blue.svg'} alt="" width="26.235" height="30" />
+      <span>{item}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .bl { display: flex; flex-direction: column; gap: 14px; }
+  .bl li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .bl img { width: 26.235px; height: 30px; flex: none; }
+  .bl--dark { color: #fff; }
+</style>

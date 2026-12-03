@@ -1,0 +1,60 @@
+---
+import Button from '../../components/Button.astro';
+import SectionHeading from '../primitives/SectionHeading.astro';
+import ChatThread from '../primitives/ChatThread.astro';
+
+interface Cta { label: string; href: string }
+interface Props {
+  eyebrow?: string;
+  title: string;
+  highlight?: string;
+  subhead: string;
+  primaryCta: Cta;
+  secondaryCta?: Cta;
+  conversation?: { from: 'drips' | 'customer'; text: string }[];
+}
+const { eyebrow, title, highlight, subhead, primaryCta, secondaryCta, conversation } = Astro.props;
+const split = !!conversation?.length;
+---
+<section class:list={['ph', split ? 'ph--split' : 'ph--center']}>
+  <img class="ph__rings" src="/assets/hero-rings-p.svg" alt="" aria-hidden="true" />
+  <div class="container ph__inner">
+    <div class="ph__copy">
+      <SectionHeading as="h1" size="xl" eyebrow={eyebrow} title={title} highlight={highlight} align={split ? 'left' : 'center'} />
+      <p class="ph__sub">{subhead}</p>
+      <div class="ph__ctas">
+        <Button label={primaryCta.label} href={primaryCta.href} arrow />
+        {secondaryCta && <Button label={secondaryCta.label} href={secondaryCta.href} variant="secondary" />}
+      </div>
+    </div>
+    {split && (
+      <div class="ph__visual">
+        <ChatThread messages={conversation!} />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .ph { position: relative; overflow: hidden; background: var(--soft); padding: 170px 0 110px; }
+  .ph__rings { position: absolute; width: 440px; right: -60px; top: 120px; opacity: 0.9; pointer-events: none; }
+  .ph__inner { position: relative; }
+  .ph__copy { display: flex; flex-direction: column; gap: 24px; }
+  .ph__sub { font-size: 20px; line-height: 1.5; color: var(--ink-70); max-width: 620px; }
+  .ph__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
+  .ph--center .ph__copy { align-items: center; text-align: center; }
+  .ph--center .ph__rings { right: auto; left: -120px; top: 260px; }
+
+  .ph--split .ph__inner { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; }
+  .ph__visual { display: flex; justify-content: center; }
+
+  @media (max-width: 960px) {
+    .ph--split .ph__inner { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 760px) {
+    .ph { padding: 120px 0 72px; }
+    .ph__sub { font-size: 17px; }
+    .ph__rings { display: none; }
+  }
+</style>

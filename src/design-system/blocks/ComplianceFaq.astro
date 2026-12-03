@@ -1,0 +1,84 @@
+---
+import SectionHeading from '../primitives/SectionHeading.astro';
+interface Props {
+  eyebrow?: string; title: string; highlight?: string; body: string;
+  badges: string[]; note?: string;
+  faqs: { q: string; a: string }[];
+}
+const { eyebrow, title, highlight, body, badges, note, faqs } = Astro.props;
+const uid = `cf-${Math.random().toString(36).slice(2, 8)}`;
+---
+<section class="cf">
+  <div class="container cf__grid">
+    <div class="cf__card" data-reveal>
+      <img class="cf__rings" src="/assets/why-compliance-rings-p.svg" alt="" aria-hidden="true" />
+      <div class="cf__copy">
+        <SectionHeading tone="dark" size="md" eyebrow={eyebrow ?? 'Compliance'} title={title} highlight={highlight} />
+        <p class="cf__body">{body}</p>
+        {badges.length > 0 && <ul class="cf__badges">{badges.map((b) => <li>{b}</li>)}</ul>}
+        {note && <p class="cf__note">{note}</p>}
+      </div>
+    </div>
+
+    {faqs.length > 0 && (
+      <div class="cf__faq" data-reveal data-accordion>
+        <h3 class="cf__faq-title">Frequently asked questions</h3>
+        {faqs.map((f, i) => (
+          <div class="cf__item" data-open={i === 0 ? 'true' : 'false'}>
+            <button class="cf__q" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${uid}-${i}`}>
+              <span>{f.q}</span><span class="cf__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="cf__a" id={`${uid}-${i}`} role="region"><div><p>{f.a}</p></div></div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((root) => {
+    root.querySelectorAll<HTMLButtonElement>('.cf__q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest<HTMLElement>('.cf__item')!;
+        const open = item.dataset.open === 'true';
+        root.querySelectorAll<HTMLElement>('.cf__item').forEach((el) => {
+          el.dataset.open = 'false';
+          el.querySelector('.cf__q')!.setAttribute('aria-expanded', 'false');
+        });
+        if (!open) { item.dataset.open = 'true'; btn.setAttribute('aria-expanded', 'true'); }
+      });
+    });
+  });
+</script>
+
+<style>
+  .cf { padding: var(--section-y) 0; background: #fff; }
+  .cf__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .cf__card { position: relative; overflow: hidden; padding: 56px; border-radius: 32px; background: var(--navy); color: #fff; }
+  .cf__rings { position: absolute; width: 420px; right: -150px; bottom: -260px; opacity: 0.8; pointer-events: none; }
+  .cf__copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+  .cf__body { font-size: 17px; line-height: 1.6; color: rgba(255, 255, 255, 0.75); }
+  .cf__badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cf__badges li { padding: 8px 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .cf__note { font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+
+  .cf__faq { padding-top: 8px; }
+  .cf__faq-title { font-size: 14px; font-weight: 600; color: var(--ink-60); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .cf__item { border-bottom: 1px solid var(--line); }
+  .cf__q { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 24px 0; text-align: left; font-size: 18px; font-weight: 600; line-height: 1.4; }
+  .cf__q:hover { color: var(--blue); }
+  .cf__item[data-open='true'] .cf__q { padding-bottom: 12px; }
+  .cf__toggle { position: relative; flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--soft); transition: background-color 200ms; }
+  .cf__toggle::before, .cf__toggle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 2px; margin: -1px 0 0 -5.5px; background: var(--navy); border-radius: 2px; transition: transform 250ms var(--ease-out); }
+  .cf__toggle::after { transform: rotate(90deg); }
+  .cf__item[data-open='true'] .cf__toggle { background: var(--blue); }
+  .cf__item[data-open='true'] .cf__toggle::before, .cf__item[data-open='true'] .cf__toggle::after { background: #fff; transform: rotate(0); }
+  .cf__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-out); }
+  .cf__a > div { overflow: hidden; }
+  .cf__a p { padding: 0 50px 24px 0; font-size: 16px; line-height: 1.6; color: var(--ink-70); }
+  .cf__item[data-open='true'] .cf__a { grid-template-rows: 1fr; }
+
+  @media (max-width: 1000px) { .cf__grid { grid-template-columns: 1fr; gap: 40px; } }
+  @media (max-width: 760px) { .cf__card { padding: 36px 24px; border-radius: 24px; } .cf__q { font-size: 16px; } .cf__a p { padding-right: 0; } }
+</style>

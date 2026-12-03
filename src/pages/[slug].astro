@@ -1,0 +1,22 @@
+---
+/** Pages built from content files in src/content/pages/*.json, using the design system blocks. */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import BlockRenderer from '../design-system/BlockRenderer.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.data.slug }, props: { page: page.data } }));
+}
+
+const { page } = Astro.props;
+---
+<Base title={page.seo.title} description={page.seo.description}>
+  <Nav />
+  <main>
+    {page.sections.map((section) => <BlockRenderer section={section} />)}
+  </main>
+  <Footer />
+</Base>

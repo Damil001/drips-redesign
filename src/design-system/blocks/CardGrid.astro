@@ -1,0 +1,43 @@
+---
+import SectionHeading from '../primitives/SectionHeading.astro';
+interface Card { title: string; body: string; cta?: { label: string; href: string } }
+interface Props { eyebrow?: string; title: string; highlight?: string; intro?: string; cards: Card[] }
+const { eyebrow, title, highlight, intro, cards } = Astro.props;
+---
+<section class="cg">
+  <div class="container">
+    <div class="split-header" data-reveal>
+      <SectionHeading eyebrow={eyebrow} title={title} highlight={highlight} />
+      {intro && <p class="cg__intro">{intro}</p>}
+    </div>
+    <ul class:list={['cg__grid', cards.length % 3 === 0 || cards.length > 4 ? 'cg__grid--3' : 'cg__grid--2']}>
+      {cards.map((c, i) => (
+        <li class="cg__card" data-reveal style={`transition-delay:${i * 80}ms`}>
+          <span class="cg__icon"><img src="/assets/drop-blue.svg" alt="" width="12" height="16" /></span>
+          <h3 class="cg__title">{c.title}</h3>
+          <p class="cg__body">{c.body}</p>
+          {c.cta && <a class="text-link" href={c.cta.href}>{c.cta.label} <span class="arrow">→</span></a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cg { padding: var(--section-y) 0; background: var(--soft); }
+  .cg__intro { font-size: 18px; line-height: 1.5; color: var(--ink-70); max-width: 440px; }
+  .cg__grid { display: grid; gap: 24px; margin-top: 56px; }
+  .cg__grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .cg__grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .cg__card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+    padding: 32px; background: #fff; border-radius: 24px;
+    transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+  }
+  .cg__card:hover { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(10, 26, 59, 0.08); }
+  .cg__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--blue-tint); }
+  .cg__icon img { width: 12px; height: 16px; }
+  .cg__title { font-size: 21px; font-weight: 700; line-height: 1.3; }
+  .cg__body { font-size: 16px; line-height: 1.55; color: var(--ink-70); flex: 1; }
+  @media (max-width: 960px) { .cg__grid--3, .cg__grid--2 { grid-template-columns: 1fr; } .cg__grid { margin-top: 36px; } }
+</style>

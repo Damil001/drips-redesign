@@ -1,0 +1,6 @@
+---
+import Contact from '../../components/Contact.astro';
+interface Props { eyebrow?: string; title: string; highlight?: string; body?: string; ctaLabel: string; benefits?: string[] }
+const props = Astro.props;
+---
+<Contact {...props} />
