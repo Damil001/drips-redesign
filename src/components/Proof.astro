@@ -40,6 +40,16 @@ const stats = [
   @media (max-width: 760px) {
     .proof { padding: 56px 0; }
     .proof__value { font-size: 44px; }
-    .proof__label { font-size: 15px; }
+    .proof__label { font-size: 15px; max-width: none; }
+    .proof__stats { grid-template-columns: 1fr; row-gap: 0; gap: 0; }
+    .proof__stat,
+    .proof__stat + .proof__stat {
+      flex-direction: row; align-items: center; gap: 20px;
+      border-left: 0; padding: 20px 0;
+    }
+    .proof__stat + .proof__stat { border-top: 1px solid var(--line); }
+    .proof__stat:first-child { padding-top: 0; }
+    .proof__stat:last-child { padding-bottom: 0; }
+    .proof__value { flex: 0 0 132px; }
   }
 </style>
