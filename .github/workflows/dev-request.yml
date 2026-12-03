@@ -1,0 +1,101 @@
+# Drips Dev Assistant worker.
+# Runs when the Teams bot queues a request (label status:queued) or a reviewer asks for changes
+# (label status:changes-requested). One run per request; requests run in parallel.
+name: Dev request
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: dev-request-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  work:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'dev-request') &&
+      (github.event.label.name == 'status:queued' || github.event.label.name == 'status:changes-requested')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find branch
+        id: req
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          BRANCH=$(node -e 'const m=process.env.ISSUE_BODY.match(/dda:request (\{.*?\}) -->/);if(!m)process.exit(1);console.log(JSON.parse(m[1]).branch)')
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Mark as working
+        run: |
+          gh issue edit "$ISSUE" --remove-label "status:queued" --remove-label "status:changes-requested" --remove-label "status:needs-info" --add-label "status:working" || true
+
+      - name: Check out the request branch
+        run: |
+          git config user.name "drips-dev-assistant[bot]"
+          git config user.email "drips-dev-assistant@users.noreply.github.com"
+          BRANCH="${{ steps.req.outputs.branch }}"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            # Bring in anything merged to main since this branch was made.
+            # If it conflicts, start again from the latest main; the agent redoes the change with all feedback.
+            git merge --no-edit origin/main || { git merge --abort; git checkout -B "$BRANCH" origin/main; echo "FRESH_START=1" >> "$GITHUB_ENV"; }
+          else
+            git checkout -b "$BRANCH"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Read request, screenshots and Figma
+        id: req2
+        run: node .github/dev-request/prepare.mjs
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          REPO: ${{ github.repository }}
+
+      - name: Make the change
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: ${{ steps.req2.outputs.prompt }}
+          claude_args: >-
+            --max-turns 80
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm run build),Bash(node .github/dev-request/figma.mjs:*)"
+            --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["done","needs-info","failed"]},"summary":{"type":"string"},"question":{"type":"string"}},"required":["status","summary"]}'
+
+      - name: Report back
+        env:
+          RESULT: ${{ steps.claude.outputs.structured_output }}
+          TITLE: ${{ github.event.issue.title }}
+          BRANCH: ${{ steps.req.outputs.branch }}
+        run: node .github/dev-request/finish.mjs
+
+      - name: Flag failure
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "<!-- dda:failed -->
+          The agent run failed before it could finish. See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue edit "$ISSUE" --remove-label "status:working" --add-label "status:failed" || true
