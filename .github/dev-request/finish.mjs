@@ -2,6 +2,7 @@
 // and hand the request back to the Teams bot through labels and marked comments.
 // Env: GH_TOKEN, ISSUE, TITLE, BRANCH, RESULT (structured output JSON), FRESH_START (optional).
 import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...opts }).trim();
 const issue = process.env.ISSUE;
@@ -18,6 +19,30 @@ try {
   result = JSON.parse(process.env.RESULT || '{}');
 } catch {
   result = {};
+}
+
+/** When Claude returns no result, pull its error text out of the execution log (only the final message, no tool output). */
+function claudeError() {
+  const file = process.env.EXEC_FILE;
+  if (!file || !existsSync(file)) return 'Claude did not start (no execution log).';
+  try {
+    const raw = readFileSync(file, 'utf8');
+    const entries = raw.trim().startsWith('[') ? JSON.parse(raw) : raw.trim().split('\n').map((l) => JSON.parse(l));
+    const last = [...entries].reverse().find((e) => e.type === 'result') ?? {};
+    const assistant = [...entries].reverse().find((e) => e.type === 'assistant');
+    const text = last.result || last.error || assistant?.message?.content?.map((c) => c.text).filter(Boolean).join(' ') || '';
+    return (text || `Claude ended with "${last.subtype ?? 'unknown'}" and no message.`).slice(0, 600);
+  } catch (e) {
+    return `Couldn't read the execution log: ${e.message}`;
+  }
+}
+
+if (!result.status) {
+  const reason = claudeError();
+  console.log(`Claude error: ${reason}`);
+  comment(`<!-- dda:failed -->\nThe agent couldn't run: ${reason}`);
+  setStatus('failed');
+  process.exit(0);
 }
 
 if (result.status === 'needs-info') {

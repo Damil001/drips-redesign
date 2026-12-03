@@ -74,6 +74,7 @@ jobs:
 
       - name: Make the change
         id: claude
+        continue-on-error: true # finish.mjs reports the reason instead of the job just going red
         uses: anthropics/claude-code-action@v1
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
@@ -89,6 +90,7 @@ jobs:
       - name: Report back
         env:
           RESULT: ${{ steps.claude.outputs.structured_output }}
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
           TITLE: ${{ github.event.issue.title }}
           BRANCH: ${{ steps.req.outputs.branch }}
         run: node .github/dev-request/finish.mjs
