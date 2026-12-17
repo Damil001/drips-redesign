@@ -4,11 +4,12 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const countUp = (el: HTMLElement) => {
   const target = Number(el.dataset.count);
   if (!target || reduce) return;
-  const duration = 1400;
+  const duration = 2200;
   const start = performance.now();
   const tick = (now: number) => {
     const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
+    // easeInOutCubic: gentle start and end, no abrupt jump on the first frames
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     el.textContent = Math.round(target * eased).toLocaleString('en-US');
     if (t < 1) requestAnimationFrame(tick);
   };
